@@ -1,79 +1,4 @@
-<!doctype html>
-<html lang="en" dir="ltr" manifest="cache.appcache">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>FW 14.04</title>
-<style>
-  *{-webkit-box-sizing:border-box;box-sizing:border-box}
-  html,body{margin:0;height:100%}
-  body{background:#070b10;
-    background-image:-webkit-radial-gradient(50% 0%,circle,#152631 0%,#0a1219 45%,#070b10 100%);
-    background-image:radial-gradient(circle at 50% 0%,#152631 0%,#0a1219 45%,#070b10 100%);
-    color:#e8f1f7;font:16px/1.5 "Helvetica Neue",Helvetica,Arial,sans-serif;
-    -webkit-user-select:none;user-select:none;-webkit-font-smoothing:antialiased}
-  #state,#out{display:none!important}
-  main{height:100%;display:-webkit-box;display:-webkit-flex;display:flex;
-    -webkit-box-orient:vertical;-webkit-flex-direction:column;flex-direction:column;
-    -webkit-box-pack:center;-webkit-justify-content:center;justify-content:center;
-    -webkit-box-align:center;-webkit-align-items:center;align-items:center;
-    padding:24px 16px}
-  #card{position:relative;width:100%;max-width:560px;padding:40px 40px 30px;
-    border:1px solid #1d2d38;border-radius:22px;background:#0d161e;
-    background-image:-webkit-linear-gradient(top,#111d26 0%,#0b131a 100%);
-    background-image:linear-gradient(180deg,#111d26 0%,#0b131a 100%);
-    -webkit-box-shadow:0 28px 70px rgba(0,0,0,.6);box-shadow:0 28px 70px rgba(0,0,0,.6);
-    text-align:center;overflow:hidden}
-  #card:before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:#65e6b3;
-    background-image:-webkit-linear-gradient(left,#38bdf8 0%,#65e6b3 55%,#a7f3d0 100%);
-    background-image:linear-gradient(90deg,#38bdf8 0%,#65e6b3 55%,#a7f3d0 100%)}
-  #tag{display:inline-block;margin:2px 0 14px;padding:4px 12px;border:1px solid #24414f;
-    border-radius:999px;color:#7fdcc2;font:12px/1.4 "Courier New",monospace;
-    letter-spacing:2px;text-transform:uppercase;background:rgba(101,230,179,.06)}
-  h1{margin:0;font-size:46px;line-height:1.1;letter-spacing:2px;font-weight:800;color:#f2f8fc}
-  #sub{margin:10px 0 0;color:#a7bccd;font:13px/1.5 "Courier New",monospace;letter-spacing:1px}
-  #gobtn{display:block;width:100%;margin:20px 0 0;padding:30px 12px;
-    border:1px solid #2f6f5d;border-radius:16px;background:#0c1b1a;
-    background-image:-webkit-linear-gradient(top,#112824 0%,#0b1a18 100%);
-    background-image:linear-gradient(180deg,#112824 0%,#0b1a18 100%);
-    color:#65e6b3;font:800 50px/1 "Helvetica Neue",Helvetica,Arial,sans-serif;
-    letter-spacing:8px;cursor:pointer;outline:none;
-    -webkit-transition:all .25s;transition:all .25s}
-  #gobtn:focus{outline:3px solid #65e6b3;outline-offset:2px}
-  #gobtn[disabled]{padding:26px 12px;color:#6a7b8a;border-color:#22303a;background:#0b141b;
-    background-image:none;font-size:30px;letter-spacing:5px;cursor:default}
-  #gobtn:not([disabled]){-webkit-animation:pulse 2.2s ease-in-out infinite;
-    animation:pulse 2.2s ease-in-out infinite}
-  @-webkit-keyframes pulse{0%,100%{-webkit-box-shadow:0 0 24px rgba(101,230,179,.10)}
-    50%{-webkit-box-shadow:0 0 0 6px rgba(101,230,179,.05),0 0 34px rgba(101,230,179,.30)}}
-  @keyframes pulse{0%,100%{box-shadow:0 0 24px rgba(101,230,179,.10)}
-    50%{box-shadow:0 0 0 6px rgba(101,230,179,.05),0 0 34px rgba(101,230,179,.30)}}
-  #gobtn.run{padding:26px 12px;color:#8ee9c8;border-color:#2f6f5d;background-image:none;
-    background:#0c1b1a;font-size:30px;letter-spacing:2px;
-    -webkit-animation:pulse 1.4s ease-in-out infinite;animation:pulse 1.4s ease-in-out infinite}
-  #gobtn.done{color:#7df0a6;border-color:#2f8151;background-image:none;background:#0e1f16;
-    -webkit-animation:none;animation:none}
-  #gobtn.bad{color:#ff8b83;border-color:#7a3834;background-image:none;background:#1d1111;
-    -webkit-animation:none;animation:none}
-  #rail{width:100%;height:8px;margin:20px 0 0;background:#0b141b;border:1px solid #1a2832;
-    border-radius:999px;overflow:hidden}
-  #fill{height:100%;width:0;background:#65e6b3;
-    background-image:-webkit-linear-gradient(left,#38bdf8,#65e6b3);
-    background-image:linear-gradient(90deg,#38bdf8,#65e6b3);
-    -webkit-transition:width .3s;transition:width .3s}
-  #fill.done{background:#62e28e;background-image:none}
-  #fill.bad{background:#ff756d;background-image:none}
-  #gostat{margin-top:16px;min-height:22px;color:#8ea4b6;
-    font:15px/1.5 "Courier New",monospace;letter-spacing:.5px;direction:ltr;
-    text-align:center;word-break:break-word}
-  #gostat.ok{color:#62e28e}
-  #gostat.bad{color:#ff9a92;text-align:left;padding:11px 14px;border:1px solid #3a2220;
-    border-radius:12px;background:rgba(255,117,109,.06);font-size:13px}
-  #diag{display:none;width:100%;max-height:30vh;overflow:auto;margin:14px 0 0;
-    padding:12px 14px;border:1px solid #22323e;border-radius:12px;background:#070d12;
-    color:#c6d4e0;font:13px/1.5 "Courier New",monospace;text-align:left;
-    white-space:pre-wrap;word-break:break-all;-webkit-user-select:text;user-select:text;
-    direction:ltr}
+::ltr}
   #buildmsg{margin-top:20px;min-height:16px;color:#7e93a5;
     font:12px/1.5 "Courier New",monospace;letter-spacing:.5px;text-align:center;direction:ltr}
   #updbtn{display:inline-block;margin:10px auto 0;padding:11px 22px;border:1px solid #2b3f4d;
@@ -479,19 +404,5 @@
 </script>
 <script>
 /* Web cache (modern browsers, https only): sw.js precaches every file the
-   chain needs. Old PS4 WebKit has no service workers - it uses the
-   manifest="cache.appcache" attribute above instead. */
-(function(){
-  if(location.protocol!=="https:")return;
-  if(!("serviceWorker" in navigator))return;
-  window.addEventListener("load",function(){
-    try{
-      navigator.serviceWorker.register("./sw.js").then(function(reg){
-        try{ reg.update(); }catch(e){}
-      }).catch(function(){});
-    }catch(e){}
-  });
-})();
-</script>
-</body>
+   
 </html>
