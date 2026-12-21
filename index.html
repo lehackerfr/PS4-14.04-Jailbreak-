@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="fr" dir="ltr" manifest="cache.appcache">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JAILBREAK // 14.04</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:#000;color:#fff;font-family:'Courier New',monospace;overflow:hidden;-webkit-user-select:none;user-select:none}
+  #matrix-rain{position:fixed;inset:0;z-index:0;opacity:.22;pointer-events:none}
+  .red-line-top{position:fixed;top:16%;left:0;right:0;height:2px;background:#ff1a1a;box-shadow:0 0 18px #ff0000,0 0 40px #ff0000;z-index:2}
+  .red-line-bottom{position:fixed;bottom:15%;left:0;right:0;height:2px;background:#ff1a1a;box-shadow:0 0 18px #ff0000,0 0 40px #ff0000;z-index:2}
+  .content{position:relative;z-index:3;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 16px 70px 16px;text-align:center}
+  .cloud-box{width:95px;height:78px;margin-bottom:10px;filter:drop-shadow(0 0 14px #ff1a1a) drop-shadow(0 0 35px #ff0000);animation:cloudPulse 2.5s ease-in-out infinite}
+  @keyframes cloudPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+  .cloud-box svg{width:100%;height:100%}
+  .title-main{font-size:38px;font-weight:900;letter-spacing:4px;color:#ff2a1a;text-shadow:0 0 8px #ff0000,0 0 18px #ff0000,0 0 32px #ff2a1a,0 0 55px #ff0000;margin-bottom:6px;animation:titleGlow 2.4s ease-in-out infinite}
+  @keyframes titleGlow{0%,100%{text-shadow:0 0 8px #ff0000,0 0 18px #ff0000,0 0 32px #ff2a1a}50%{text-shadow:0 0 14px #ff0000,0 0 28px #ff0000,0 0 48px #ff2a1a,0 0 75px #ff0000}}
+  .sub-red{font-size:11px;color:#ff4040;letter-spacing:2px;margin-bottom:14px}
+  .sub-red span{color:#ff6b6b}
+  .kernel-line{font-size:14px;color:#00ff41;text-shadow:0 0 8px #00ff41,0 0 16px #00ff41;letter-spacing:1.5px;margin-bottom:12px;font-weight:bold}
+  .status-lines{font-size:13px;color:#00ff41;text-shadow:0 0 6px #00ff41;line-height:1.5;margin-bottom:18px}
+
+  /* Sélecteur modèle PS4 (caché mais nécessaire à la logique) */
+  #modelbox{margin:0 0 12px 0;text-align:left;width:100%;max-width:340px}
+  #modelbox label{display:block;margin-bottom:4px;color:#ff5c8a;font:9px/1.4 "Courier New",monospace;letter-spacing:1.5px;text-transform:uppercase;text-align:center}
+  #model-select{width:100%;padding:7px 10px;border:1px solid #ff1a1a;border-radius:6px;background:#080b10;color:#e6edf3;font:12px/1.4 "Courier New",monospace;outline:none}
+  #modelnote{min-height:20px;margin:4px 0 0;color:#7d8896;font:9px/1.4 "Courier New",monospace;text-align:center}
+  #pro-dmem-btn{display:none;width:100%;margin:6px 0 0;padding:7px;border:1px solid #7a3834;border-radius:6px;background:#1d1111;color:#ff8b83;font:700 11px/1.3 "Courier New",monospace;cursor:pointer}
+
+  /* Bouton LAUNCH */
+  .launch-box{border:2px solid #ff1a1a;padding:14px 36px;background:rgba(20,0,0,.75);box-shadow:0 0 18px rgba(255,0,0,.35),inset 0 0 12px rgba(255,0,0,.2);cursor:pointer;transition:all .2s;min-width:240px;text-align:center}
+  .launch-box:hover,.launch-box:active{background:rgba(255,0,0,.15);box-shadow:0 0 30px rgba(255,0,0,.8);transform:scale(1.03)}
+  .launch-box span{color:#ff2a1a;font-size:16px;font-weight:bold;letter-spacing:3px;text-shadow:0 0 10px #ff0000}
+  .launch-box.disabled{opacity:.45;pointer-events:none}
+  .launch-box.running{border-color:#00ff41}
+  .launch-box.running span{color:#00ff41;text-shadow:0 0 10px #00ff41}
+  .launch-box.done{border-color:#00ff41;background:rgba(0,40,10,.8)}
+  .launch-box.done span{color:#7df0a6}
+  .launch-box.bad{border-color:#ff003c;background:#1d060a}
+  .launch-box.bad span{color:#ff003c}
+
+  #rail{width:100%;max-width:340px;height:5px;margin:12px 0 0;background:#12060a;border:1px solid #3a1018;border-radius:999px;overflow:hidden}
+  #fill{height:100%;width:0;background:linear-gradient(90deg,#ff003c,#00ff41);transition:width .3s}
+  #fill.done{background:#00ff41}
+  #fill.bad{background:#ff003c}
+  #gostat{margin-top:8px;min-height:16px;color:#8ea4b6;font:11px/1.5 "Courier New",monospace;max-width:360px}
+  #gostat.ok{color:#00ff41;text-shadow:0 0 6px #00ff41}
+  #gostat.bad{color:#ff5c8a;padding:6px 10px;border:1px solid #ff003c;border-radius:6px;background:rgba(255,0,60,.06);font-size:10px;text-align:left}
+  #diag{display:none;max-width:380px;max-height:16vh;overflow:auto;margin:6px 0 0;padding:6px 8px;border:1px solid #ff003c;border-radius:6px;background:#000;color:#ff003c;font:9px/1.4 "Courier New",monospace;text-align:left;white-space:pre-wrap;user-select:text}
+  #buildmsg{margin-top:8px;color:#5f7183;font:9px/1.5 "Courier New",monospace}
+  #updbtn{display:inline-block;margin:4px auto 0;padding:6px 14px;border:1px solid #3a1018;border-radius:999px;background:transparent;color:#c9d1d9;font:9px/1.2 "Courier New",monospace;letter-spacing:1.5px;cursor:pointer}
+  #note{display:none}
+  #state,#out,#reportbox{display:none!important}
+
+  /* Barre PS4 */
+  .ps4-bar{position:fixed;left:0;right:0;bottom:0;height:10%;min-height:50px;background:linear-gradient(180deg,#081a4a 0%,#0d2a7a 60%,#1039a8 100%);display:flex;align-items:center;justify-content:flex-end;padding:0 18px;gap:18px;font-size:13px;color:#e0e8ff;z-index:4;box-shadow:0 -4px 20px rgba(0,0,0,.7)}
+  .ps4-bar .hint{display:flex;align-items:center;gap:6px;font-size:12px}
+  .ps4-bar .key{background:#1a3a8a;border:1px solid #4a6abf;padding:1px 6px;border-radius:4px;font-weight:bold;font-size:11px}
+  .ps4-bar .right-logo{margin-left:auto;font-size:11px;color:#9ab0e8;letter-spacing:1px}
+
+  /* Ecran vert ultra rapide au lancement */
+  #hack-screen{display:none;position:fixed;inset:0;z-index:99999;background:#000;color:#00ff41;font:11px/1.35 'Courier New',monospace;padding:12px;overflow:hidden;white-space:pre-wrap;word-break:break-all;text-shadow:0 0 5px #00ff41;pointer-events:none}
+  #hack-screen.on{display:block}
+
+  /* Bandeau défilant en bas */
+  #bottom-ticker{position:fixed;left:0;right:0;bottom:50px;height:18px;background:#000;border-top:1px solid #ff1a1a;color:#00ff41;font:9px/18px 'Courier New',monospace;overflow:hidden;white-space:nowrap;z-index:99998;text-shadow:0 0 4px #00ff41;pointer-events:none;padding:0 5px}
+  #bottom-ticker .ticker-inner{display:inline-block;white-space:nowrap;animation:ticker-scroll 3.5s linear infinite}
+  @keyframes ticker-scroll{0%{transform:translateX(100vw)}100%{transform:translateX(-100%)}}
+
+  @media (max-width:520px){
+    .title-main{font-size:28px}
+    .launch-box{padding:12px 24px;min-width:200px}
+    .launch-box span{font-size:14px}
+    .kernel-line{font-size:12px}
+    .status-lines{font-size:11px}
+  }
+</style>
+</head>
+<body>
+<script src="./host.js?v=fw1404-efd7eaf111bd"></script>
+<div id="state"></div><div id="out"></div>
+<div id="hack-screen"></div>
+<canvas id="matrix-rain"></canvas>
+
+<div class="red-line-top"></div>
+<div class="red-line-bottom"></div>
+
+<div class="content">
+  <div class="cloud-box">
+    <svg viewBox="0 0 120 100" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <filter id="glow">
+          <feGaussianBlur stdDeviation="4" result="coloredBlur"/>
+          <feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>
+      <path d="M95,42 C105,42 112,49 112,58 C112,68 103,74 92,74 L25,74 C14,74 7,67 7,57 C7,49 13,43 22,41 C20,35 25,29 32,30 C35,21 46,18 55,24 C61,12 77,12 83,24 C90,22 97,27 96,36 C96,39 96,41 95,42 Z" fill="#ff1a1a" stroke="#ff5555" stroke-width="2" filter="url(#glow)"/>
+      <path d="M40,50 C40,43 47,40 54,43 C61,46 62,55 55,60 C49,64 40,60 38,53" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+      <circle cx="50" cy="52" r="3" fill="#fff"/>
+    </svg>
+  </div>
+
+  <div class="title-main">JAILBREAK // 14.04</div>
+  <div class="sub-red">by Oryss <span>·</span> DedSec Clan</div>
+  <div class="kernel-line">&gt;&gt; PS4 KERNEL EXPLOIT · FW 14.04</div>
+
+  <div class="status-lines">
+    JAILBREAK ready. 14.04 kernel exploit loaded.<br>
+    Click to begin.
+  </div>
+
+  <div id="modeltop" style="display:none"></div>
+  <div id="modelbox">
+    <label for="model-select">SÉLECTIONNE TON MODÈLE PS4</label>
+    <select id="model-select">
+      <option value="">Choisir modèle...</option>
+      <option value="pro">PS4 Pro</option>
+      <option value="slim">PS4 Slim</option>
+      <option value="fat">PS4 Fat / Original</option>
+    </select>
+    <p id="modelnote">Sélection manuelle ; le navigateur ne peut pas identifier Pro / Slim / Fat.</p>
+  </div>
+  <button id="pro-dmem-btn" type="button">RUN PRO DMEM TEST (experimental)</button>
+
+  <div class="launch-box disabled" id="gobtn"><span>WAIT</span></div>
+  <div id="rail"><div id="fill"></div></div>
+  <div id="gostat"></div>
+  <pre id="diag"></pre>
+  <pre id="reportbox"></pre>
+  <div id="buildmsg"></div>
+  <button id="updbtn" type="button">UPDATE / CLEAR CACHE</button>
+  <div id="note"></div>
+</div>
+
+<div id="bottom-ticker"><span class="ticker-inner" id="ticker-text"></span></div>
+
+<div class="ps4-bar">
+  <div class="hint"><span class="key">R3</span> Zoom</div>
+  <div class="hint"><span class="key">OPTIONS</span> Menu Options</div>
+  <div class="right-logo">DEDSEC // CTOS</div>
+</div>
+
+<script>
+/* ========================================================= */
+/* PLUIE DE CARACTERES VERTS EN FOND                         */
+/* ========================================================= */
+const canvas = document.getElementById('matrix-rain');
+const ctx = canvas.getContext('2d');
+let W, H, cols, drops;
+const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%^&*";
+const fontSize = 14;
+function initMatrix(){
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+  cols = Math.floor(W / fontSize);
+  drops = [];
+  for (let i = 0; i < cols; i++) drops[i] = Math.floor(Math.random() * H / fontSize);
+}
+function drawMatrix(){
+  ctx.fillStyle = "rgba(0,0,0,0.08)";
+  ctx.fillRect(0,0,W,H);
+  ctx.fillStyle = "#00ff41";
+  ctx.font = fontSize + "px 'Courier New', monospace";
+  ctx.shadowColor = "#00ff41";
+  ctx.shadowBlur = 6;
+  for (let i = 0; i < drops.length; i++){
+    const text = chars[Math.floor(Math.random()*chars.length)];
+    ctx.fillText(text, i*fontSize, drops[i]*fontSize);
+    if (drops[i]*fontSize > H && Math.random() > 0.975) drops[i] = 0;
+    drops[i]++;
+  }
+  ctx.shadowBlur = 0;
+}
+initMatrix();
+setInterval(drawMatrix, 45);
+window.addEventListener('resize', initMatrix);
+</script>
+
+<script>
+/* ========================================================= */
+/* LOGIQUE ORIGINALE DU LOADER (SAUDIDOS / 14.04)            */
+/* ========================================================= */
+(function(){
+  var SELECT=document.getElementById("model-select"),
+      NOTE=document.getElementById("modelnote"),
+      TOP=document.getElementById("modeltop"),
+      BUTTON=document.getElementById("gobtn"),
+      STATUS=document.getElementById("gostat"),
+      PROBTN=document.getElementById("pro-dmem-btn");
+  var LABELS={pro:"PS4 Pro",slim:"PS4 Slim",fat:"PS4 Fat / Original"};
+  var KEY="fw1404_console_model_v1";
+  var PATH=location.pathname,locked=false;
+  function valid(v){return v==="pro"||v==="slim"||v==="fat";}
+  function queryModel(){
+    var m=/(?:[?&])model=([^&]*)/.exec(location.search);
+    if(!m)return "";
+    try{return decodeURIComponent(m[1]);}catch(e){return "";}
+  }
+  var requested=queryModel(),saved="";
+  try{saved=localStorage.getItem(KEY)||"";}catch(e){}
+  if(SELECT)SELECT.value=valid(requested)?requested:(valid(saved)?saved:"");
+  function firmware(){
+    var m=/(?:PlayStation(?:\s*\(R\)|\u00ae)?\s*4)[\/\s]+(\d+)\.(\d{1,2})(?!\d)/i.exec(navigator.userAgent||"");
+    return m?m[1]+"."+("0"+m[2]).slice(-2):null;
+  }
+  var fw=firmware();
+  function update(){
+    if(locked)return;
+    var model=SELECT?SELECT.value:"",ok=valid(model);
+    window.__PS4_MODEL=ok?{id:model,label:LABELS[model],firmware:fw,source:"manual",memoryProfile:"shared-8MiB",foreignDmemRelease:false}:null;
+    if(TOP)TOP.textContent="Console model: "+(ok?LABELS[model]:"not selected")+" / FW "+(fw||"not detected");
+    if(NOTE)NOTE.textContent=model==="pro"?
+      "Pro: shared 8 MiB own buffer + payload preload.":
+      "Sélection manuelle. Mêmes offsets 14.04 et 7 étapes.";
+    if(BUTTON){
+      BUTTON.disabled=!ok||fw!=="14.04";
+      BUTTON.className=ok&&fw==="14.04"?"launch-box":"launch-box disabled";
+      BUTTON.querySelector("span").textContent=fw!=="14.04"?"FW 14.04 ONLY":(ok?"LAUNCH JAILBREAK":"SELECT MODEL");
+    }
+    if(PROBTN)PROBTN.style.display=(model==="pro"&&fw==="14.04")?"block":"none";
+    if(STATUS){
+      if(fw!=="14.04")STATUS.textContent="Ouvre sur une PS4 FW 14.04.";
+      else STATUS.textContent="Choisis le modèle, puis LAUNCH JAILBREAK.";
+    }
+  }
+  window.__cleanBar=function(){
+    var cfg=window.__PS4_MODEL;
+    var extra=(cfg&&cfg.foreignDmemRelease)?"&pro_dmem_manual=1":"";
+    try{history.replaceState(null,"",PATH+(cfg?"?model="+cfg.id+extra:""));}catch(e){}
+  };
+  window.__startModelLoader=function(proDmem){
+    if(locked||!window.__PS4_MODEL||fw!=="14.04")return;
+    locked=true;if(SELECT)SELECT.disabled=true;
+    if(BUTTON){BUTTON.disabled=true;BUTTON.className="launch-box running";BUTTON.querySelector("span").textContent="PRELOAD";}
+    if(PROBTN)PROBTN.disabled=true;
+    try{localStorage.setItem(KEY,window.__PS4_MODEL.id);}catch(e){}
+    var wantDmem=!!(proDmem||window.__PS4_MODEL.id==="pro");
+    var Q="h1=1&repl=1&verbose=1&slots=5000000&primattempts=3";
+    var q=Q+"&model="+window.__PS4_MODEL.id+(wantDmem?"&pro_dmem_manual=1":"");
+    try{history.replaceState(null,"",PATH+"?"+q);}catch(e){}
+    var x=new XMLHttpRequest();
+    x.open("GET","patches/goldhen_1404.bin",true);x.responseType="arraybuffer";x.timeout=45000;
+    x.onload=function(){
+      var buf=x.response;
+      if(x.status!==200||!buf||buf.byteLength!==324984){
+        if(BUTTON){BUTTON.className="launch-box bad";BUTTON.querySelector("span").textContent="STOP";}
+        if(STATUS){STATUS.className="bad";STATUS.textContent="GoldHEN preload failed or has wrong length.";}
+        return;
+      }
+      window.__H4_PAYLOAD={url:"patches/goldhen_1404.bin",bytes:new Uint8Array(buf)};
+      window.__MODEL_LOADER_STARTED=true;
+      if(STATUS)STATUS.textContent="Preparing primitive for "+window.__PS4_MODEL.label+"...";
+      if(BUTTON)BUTTON.querySelector("span").textContent="WAIT";
+      var m=document.createElement("script");m.type="module";
+      m.src="./chain_afunix.js?v="+window.__BUILD;
+      m.onerror=function(){if(STATUS)STATUS.textContent="Loader module unavailable.";};
+      document.body.appendChild(m);
+    };
+    x.onerror=function(){if(STATUS)STATUS.textContent="GoldHEN preload network error.";};
+    x.ontimeout=function(){if(STATUS)STATUS.textContent="GoldHEN preload timed out.";};
+    try{x.send(null);}catch(e){if(STATUS)STATUS.textContent="GoldHEN preload unavailable: "+String(e);}
+  };
+  if(PROBTN)PROBTN.onclick=function(){
+    if(locked||!SELECT||SELECT.value!=="pro"||fw!=="14.04")return;
+    if(typeof confirm!=="function"||!confirm("PRO DMEM TEST ?"))return;
+    window.__startModelLoader(true);
+  };
+  if(SELECT)SELECT.onchange=update;
+  if(BUTTON)BUTTON.onclick=function(){
+    if(locked){ if(typeof window.__loaderOnJb==="function") window.__loaderOnJb(); return; }
+    window.__startModelLoader(false);
+  };
+  update();
+})();
+</script>
+
+<script>
+/* ========================================================= */
+/* ORCHESTRATION JB + STATS + ECRAN VERT ULTRA RAPIDE        */
+/* ========================================================= */
+(function(){
+  var b=document.getElementById("gobtn"),s=document.getElementById("gostat"),
+      f=document.getElementById("fill"),d=document.getElementById("diag"),
+      armed=false,pressed=false;
+  function hideDiag(){d.style.display="none";d.textContent="";}
+  function showDiag(t){if(!t)return;d.textContent=t;d.style.display="block";d.scrollTop=d.scrollHeight;}
+
+  window.__loaderOnJb=function(){
+    if(b.disabled||pressed)return;
+    if(!window.__MODEL_LOADER_STARTED)return;
+    pressed=true;b.disabled=true;b.className="launch-box running";b.querySelector("span").textContent="JAILBREAK RUNNING";
+    s.className="";s.textContent="";hideDiag();
+    get("/jb",function(st,j){
+      if(!j||!j.ok){
+        b.className="launch-box bad";b.querySelector("span").textContent="STOP";s.className="bad";
+        s.textContent=(j&&j.why)||("http "+st);
+        return;
+      }
+      var poll=setInterval(function(){
+        get("/jbstat",function(st2,k){
+          if(!k)return;
+          var tot=k.total||7;
+          f.style.width=Math.round((k.step||0)/tot*100)+"%";
+          if(k.state==="running"){
+            b.className="launch-box running";b.querySelector("span").textContent="JAILBREAK RUNNING";
+            s.textContent="step "+(k.step||0)+"/"+tot+(k.phase?(" - "+k.phase):"");
+          }else if(k.state==="done"){
+            clearInterval(poll);
+            f.className="done";f.style.width="100%";
+            b.className="launch-box done";b.querySelector("span").textContent="DONE";
+            s.className="ok";s.textContent="";
+            hideDiag();
+          }else if(k.state==="failed"){
+            clearInterval(poll);
+            f.className="bad";b.className="launch-box bad";b.querySelector("span").textContent="STOP";
+            s.className="bad";s.textContent=k.err||"stopped";
+            var last=(k.steps&&k.steps.length)?k.steps[k.steps.length-1]:null;
+            var dt="";
+            if(last&&last.res!=null)dt+="console answer:\n"+last.res+"\n\n";
+            if(k.tail&&k.tail.length)dt+="log tail:\n"+k.tail.join("\n")+"\n\n";
+            showDiag(dt);
+          }
+        });
+      },1000);
+    });
+  };
+  function get(u,cb){
+    var x=new XMLHttpRequest();
+    x.open("GET",u+(u.indexOf("?")<0?"?":"&")+"_="+(+new Date()),true);
+    x.onreadystatechange=function(){
+      if(x.readyState!==4)return;
+      var j=null;try{j=JSON.parse(x.responseText);}catch(e){}
+      cb(x.status,j);
+    };
+    try{x.send(null);}catch(e){cb(0,null);}
+  }
+  var waited=0,arm=setInterval(function(){
+    if(!window.__MODEL_LOADER_STARTED)return;
+    waited+=1000;
+    get("/jbstat",function(st,j){
+      if(j&&j.page_alive&&!armed&&!pressed){
+        armed=true;clearInterval(arm);
+        if(window.__cleanBar)window.__cleanBar();
+        b.disabled=false;b.className="launch-box";
+        b.querySelector("span").textContent="JB";s.className="";s.textContent="";
+        try{b.focus();}catch(e){}
+      }
+    });
+    if(waited>240000&&!armed){
+      clearInterval(arm);b.className="launch-box bad";b.querySelector("span").textContent="STOP";s.className="bad";
+      s.textContent="primitive did not come up - cold boot and reload";
+    }
+  },1000);
+
+  /* Ecran vert plein ecran ultra rapide */
+  var screen=document.getElementById("hack-screen");
+  var chars="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789{}[]()<>/\\|;:'\"!@#$%^&*-+=~";
+  var phrases=[
+    "[CTOS] UPLINK >> 192.168.1.42:9295",
+    "[KERNEL] blockpool1(653) mapped",
+    "[BYPASS] PROOF-FAIL... OK",
+    "[PATCH] prot_bits 0x0 -> 0x7",
+    "[CRYPTO] AES-256-GCM session key derived",
+    "[DEDSEC] ACCESS GRANTED",
+    "[GOLDHEN] v2.4b19 injecting...",
+    "0x7FFF5A12B000: 48 89 E5 41 57 41 56",
+    "root@oryss:~# echo 'SYSTEM PWNED'"
+  ];
+  function rline(){
+    if(Math.random()<0.35)return phrases[Math.floor(Math.random()*phrases.length)];
+    var s="",len=30+Math.floor(Math.random()*40);
+    for(var i=0;i<len;i++)s+=chars[Math.floor(Math.random()*chars.length)];
+    return s;
+  }
+  var timer=null,stopTimer=null;
+  function showHack(){
+    if(timer)return;
+    screen.className="on";
+    timer=setInterval(function(){
+      var block="";
+      for(var i=0;i<32;i++)block+=rline()+"\n";
+      screen.textContent=block;
+    },18);
+    if(stopTimer)clearTimeout(stopTimer);
+    stopTimer=setTimeout(function(){hideHack();},20000);
+  }
+  function hideHack(){
+    if(timer){clearInterval(timer);timer=null;}
+    if(stopTimer){clearTimeout(stopTimer);stopTimer=null;}
+    screen.className="";screen.textContent="";
+  }
+  if(b){
+    b.addEventListener('click',function(){
+      showHack();
+      var watch=setInterval(function(){
+        var t=b.querySelector("span").textContent||"";
+        if(t==="DONE"||t==="STOP"){
+          clearInterval(watch);
+          setTimeout(hideHack,400);
+        }
+      },200);
+    });
+  }
+
+  /* Bandeau du bas */
+  var tickerEl=document.getElementById("ticker-text");
+  if(tickerEl){
+    var words=[
+      "CTOS_UPLINK >> 192.168.1.42:9295",
+      "blockpool1(653) MAPPED",
+      "PROOF-FAIL BYPASSED",
+      "prot_bits 0x0 -> 0x7",
+      "AES-256-GCM SESSION KEY 0x8F3A...B21D",
+      "GOLDHEN v2.4b19 INJECTING...",
+      "0x7FFF5A12B000: 48 89 E5 41 57 41 56",
+      "DEDSEC_ACCESS_GRANTED",
+      "root@oryss:~# echo 'SYSTEM PWNED'",
+      "FW 14.04 KERNEL PATCHED",
+      "CTOS BREACH COMPLETE"
+    ];
+    function makeLine(){
+      var s="";
+      for(var i=0;i<6;i++) s+=words[Math.floor(Math.random()*words.length)]+"  //  ";
+      return s;
+    }
+    function updateTicker(){ tickerEl.textContent = "█ " + makeLine() + "█ "; }
+    updateTicker();
+    setInterval(updateTicker, 900);
+  }
+})();
+</script>
+
+<script>
+(function(){
+  var BUILD = "fw1404-efd7eaf111bd";
+  var el=document.getElementById("buildmsg");
+  var ub=document.getElementById("updbtn");
+  var base="build "+BUILD;
+  function show(extra){if(el)el.textContent=extra?base+"  |  "+extra:base;}
+  show("");
+  window.__BUILD=BUILD;
+  function runInProgress(){var b=document.getElementById("gobtn");if(!b)return false;var t=b.querySelector("span").textContent;return b.disabled&&t!=="WAIT"&&t!=="JB";}
+  function freshNav(msg){show(msg||"reloading fresh...");setTimeout(function(){location.replace(location.pathname+"?fresh="+(+new Date()));},350);}
+  function hardUpdate(){
+    show("clearing local cache...");
+    try{if(window.applicationCache){try{window.applicationCache.update();}catch(e){}}}catch(e){}
+    try{if(window.caches&&caches.keys){caches.keys().then(function(ks){for(var i=0;i<ks.length;i++){if(ks[i].indexOf("fw1404-")===0){try{caches.delete(ks[i]);}catch(e){}}}})["catch"](function(){});}}catch(e){}
+    try{if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations){navigator.serviceWorker.getRegistrations().then(function(rs){for(var i=0;i<rs.length;i++){try{rs[i].unregister();}catch(e){}}})["catch"](function(){});}}catch(e){}
+    freshNav("clearing local cache...");
+  }
+  if(ub)ub.onclick=function(){hardUpdate();};
+  var ac=window.applicationCache;
+  if(ac&&ac.addEventListener){
+    function pct(e){return (e&&e.lengthComputable&&e.total)?(" "+Math.round(e.loaded/e.total*100)+"%"):"";}
+    ac.addEventListener("checking",function(){show("checking cache...");});
+    ac.addEventListener("downloading",function(){show("downloading update...");});
+    ac.addEventListener("progress",function(e){show("caching update"+pct(e));});
+    ac.addEventListener("noupdate",function(){show("cache up to date");});
+    ac.addEventListener("cached",function(){show("cached");});
+    ac.addEventListener("updateready",function(){try{ac.swapCache();}catch(e){}if(!runInProgress()){show("update cached - reloading...");setTimeout(function(){location.reload();},900);}else{show("update cached - reload after this run");}});
+    ac.addEventListener("obsolete",function(){show("cache obsolete");});
+    ac.addEventListener("error",function(){show("");});
+    try{ac.update();}catch(e){}
+  }
+  function checkUpdate(){
+    try{
+      var x=new XMLHttpRequest();
+      x.open("GET","cache.appcache?t="+(+new Date()),true);
+      x.onreadystatechange=function(){
+        if(x.readyState!==4||x.status!==200)return;
+        var m=/# build (\S+)/.exec(x.responseText);if(!m)return;
+        if(m[1]===BUILD){if(!ac)show("up to date");return;}
+        if(runInProgress()){show("new build "+m[1]+" ready - UPDATE after this run");return;}
+        var last=0;try{last=+(sessionStorage.getItem("fw1404_fresh")||0);}catch(e){}
+        if(last&&(Date.now()-last)<15000){show("new build "+m[1]+" - press UPDATE");return;}
+        try{sessionStorage.setItem("fw1404_fresh",""+Date.now());}catch(e){}
+        freshNav("new build "+m[1]+" - updating...");
+      };
+      x.send(null);
+    }catch(e){}
+  }
+  setTimeout(checkUpdate,800);
+})();
+</script>
+
+<script>
+(function(){
+  if(location.protocol!=="https:")return;
+  if(!("serviceWorker" in navigator))return;
+  window.addEventListener("load",function(){
+    try{
+      navigator.serviceWorker.register("./sw.js").then(function(reg){
+        try{reg.update();}catch(e){}
+      }).catch(function(){});
+    }catch(e){}
+  });
+})();
+</script>
+</body>
+</html>
